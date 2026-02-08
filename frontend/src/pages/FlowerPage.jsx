@@ -1,31 +1,30 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getAllFlowers, addFlower, deleteFlower, updateFlower } from "../api/flowerApi";
 
 function FlowerPage() {
-  const [flowers, setFlowers] = useState([
-    {
-      id: 1,
-      name: "Rose",
-      size: "Medium",
-      colour: "Red",
-      price: 50,
-      createdDate: "2026-02-08",
-    },
-    {
-      id: 2,
-      name: "Lily",
-      size: "Large",
-      colour: "White",
-      price: 80,
-      createdDate: "2026-02-08",
-    },
-  ]);
-
+  const [flowers, setFlowers] = useState([]);
   const [formData, setFormData] = useState({
-    name: "",
-    size: "",
-    colour: "",
-    price: "",
+    flowerName: "",
+    flowerSize: "",
+    flowerColour: "",
+    flowerPrice: "",
   });
+
+  useEffect(() => {
+    loadFlowers();
+  }, []);
+
+  const [editingId, setEditingId] = useState(null);
+
+  const loadFlowers = () => {
+    getAllFlowers()
+      .then((response) => {
+        setFlowers(response.data);
+      })
+      .catch((error) => {
+        console.error("Error fetching flowers", error);
+      });
+  };
 
   const handleChange = (e) => {
     setFormData({
@@ -34,27 +33,59 @@ function FlowerPage() {
     });
   };
 
-  const handleAddFlower = () => {
-    if (!formData.name) return;
+  const handleSaveFlower = () => {
+  if (!formData.flowerName) return;
 
-    const newFlower = {
-      id: flowers.length + 1,
-      name: formData.name,
-      size: formData.size,
-      colour: formData.colour,
-      price: formData.price,
-      createdDate: new Date().toISOString().split("T")[0],
-    };
+  if (editingId) {
+    updateFlower(editingId, formData)
+      .then(() => {
+        loadFlowers();
+        resetForm();
+      })
+      .catch(console.error);
+  } else {
+    addFlower(formData)
+      .then(() => {
+        loadFlowers();
+        resetForm();
+      })
+      .catch(console.error);
+  }
+};
 
-    setFlowers([...flowers, newFlower]);
+const resetForm = () => {
+  setFormData({
+    flowerName: "",
+    flowerSize: "",
+    flowerColour: "",
+    flowerPrice: "",
+  });
+  setEditingId(null);
+};
 
-    setFormData({
-      name: "",
-      size: "",
-      colour: "",
-      price: "",
+
+  const handleDelete = (id) => {
+  if (!window.confirm("Are you sure you want to delete this flower?")) return;
+
+  deleteFlower(id)
+    .then(() => {
+      loadFlowers();
+    })
+    .catch((error) => {
+      console.error("Error deleting flower", error);
     });
-  };
+ };
+
+ const handleEdit = (flower) => {
+  setEditingId(flower.id);
+  setFormData({
+    flowerName: flower.flowerName,
+    flowerSize: flower.flowerSize,
+    flowerColour: flower.flowerColour,
+    flowerPrice: flower.flowerPrice,
+  });
+};
+
 
   return (
     <div>
@@ -62,31 +93,33 @@ function FlowerPage() {
 
       <div style={{ marginBottom: "20px" }}>
         <input
-          name="name"
+          name="flowerName"
           placeholder="Flower Name"
-          value={formData.name}
+          value={formData.flowerName}
           onChange={handleChange}
         />{" "}
         <input
-          name="size"
+          name="flowerSize"
           placeholder="Size"
-          value={formData.size}
+          value={formData.flowerSize}
           onChange={handleChange}
         />{" "}
         <input
-          name="colour"
+          name="flowerColour"
           placeholder="Colour"
-          value={formData.colour}
+          value={formData.flowerColour}
           onChange={handleChange}
         />{" "}
         <input
-          name="price"
+          name="flowerPrice"
           placeholder="Price"
           type="number"
-          value={formData.price}
+          value={formData.flowerPrice}
           onChange={handleChange}
         />{" "}
-        <button onClick={handleAddFlower}>Add</button>
+       <button onClick={handleSaveFlower}>
+            {editingId ? "Update" : "Add"}
+        </button>
       </div>
 
       <table border="1" cellPadding="10" cellSpacing="0" width="100%">
@@ -105,14 +138,14 @@ function FlowerPage() {
           {flowers.map((flower) => (
             <tr key={flower.id}>
               <td>{flower.id}</td>
-              <td>{flower.name}</td>
-              <td>{flower.size}</td>
-              <td>{flower.colour}</td>
-              <td>{flower.price}</td>
-              <td>{flower.createdDate}</td>
+              <td>{flower.flowerName}</td>
+              <td>{flower.flowerSize}</td>
+              <td>{flower.flowerColour}</td>
+              <td>{flower.flowerPrice}</td>
+              <td>{flower.rowInsertDate}</td>
               <td>
-                <button>Edit</button>{" "}
-                <button>Delete</button>
+                <button onClick={() => handleEdit(flower)}>Edit</button>
+                <button onClick={() => handleDelete(flower.id)}>Delete</button>
               </td>
             </tr>
           ))}

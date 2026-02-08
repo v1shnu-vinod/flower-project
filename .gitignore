@@ -1,19 +1,40 @@
-# Node
+########################
+# Node / React
+########################
 node_modules/
+dist/
 npm-debug.log*
 yarn-error.log*
 
-# Vite
-dist/
+########################
+# Spring Boot / Java
+########################
+target/
+*.log
+*.class
 
-# Env files
+########################
+# Maven
+########################
+.mvn/
+mvnw
+mvnw.cmd
+
+########################
+# Environment variables
+########################
 .env
 .env.local
 
-# OS
-.DS_Store
-Thumbs.db
-
-# IDE
+########################
+# IDEs
+########################
 .idea/
 .vscode/
+*.iml
+
+########################
+# OS
+########################
+.DS_Store
+Thumbs.db
